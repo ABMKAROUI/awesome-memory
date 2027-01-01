@@ -19,7 +19,8 @@ Built for beginners, DFIR learners, CTF players and practitioners who want a reu
 | 2 | [Windows memory architecture](foundations/02-windows-memory.md) | Understand address translation and kernel/user structures |
 | 3 | [Windows processes and genealogy](foundations/03-windows-processes.md) | Recognize normal ancestry and context |
 | 4 | [Acquisition and preparation](foundations/04-acquisition.md) | Collect and preserve defensible evidence |
-| 5 | [Processes, memory and injection](foundations/05-process-analysis.md) · [Network, registry and activity](foundations/06-artifacts.md) · [Recovery and carving](foundations/07-recovery.md) | Interpret and correlate runtime artifacts |
+| 5 | [Processes, memory and injection](foundations/05-process-analysis.md) · [Network, registry and activity](foundations/06-artifacts.md) 
+· [Recovery and carving](foundations/07-recovery.md) | Interpret and correlate runtime artifacts |
 | 6 | [Investigation methodology](foundations/08-methodology.md) | Turn observations into defensible findings |
 | 7 | [Volatility 3 manual](volatility/README.md) · [Volatility 2 migration](volatility/legacy.md) | Run and interpret targeted plugins |
 | 8 | [volx companion](tools/volx.md) | Automate repeatable triage without losing context |
