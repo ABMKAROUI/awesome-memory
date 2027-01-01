@@ -15,15 +15,15 @@ Built for beginners, DFIR learners, CTF players and practitioners who want a reu
 
 | Part | Read | Outcome |
 | --- | --- | --- |
-| I | [Introduction](foundations/01-introduction.md) | Understand volatility, evidence and image types |
-| II | [Windows memory architecture](foundations/02-windows-memory.md) | Understand address translation and kernel/user structures |
-| III | [Windows processes and genealogy](foundations/03-windows-processes.md) | Recognize normal ancestry and context |
-| IV | [Acquisition and preparation](foundations/04-acquisition.md) | Collect and preserve defensible evidence |
-| V | [Processes, memory and injection](foundations/05-process-analysis.md) · [Network, registry and activity](foundations/06-artifacts.md) · [Recovery and carving](foundations/07-recovery.md) | Interpret and correlate runtime artifacts |
-| VI | [Investigation methodology](foundations/08-methodology.md) | Turn observations into defensible findings |
-| VII | [Volatility 3 manual](volatility/README.md) · [Volatility 2 migration](volatility/legacy.md) | Run and interpret targeted plugins |
-| VIII | [volx companion](tools/volx.md) | Automate repeatable triage without losing context |
-| IX | [Practice and MemLabs](practice/README.md) | Apply the workflow to authorized challenges |
+| 1 | [Introduction](foundations/01-introduction.md) | Understand volatility, evidence and image types |
+| 2 | [Windows memory architecture](foundations/02-windows-memory.md) | Understand address translation and kernel/user structures |
+| 3 | [Windows processes and genealogy](foundations/03-windows-processes.md) | Recognize normal ancestry and context |
+| 4 | [Acquisition and preparation](foundations/04-acquisition.md) | Collect and preserve defensible evidence |
+| 5 | [Processes, memory and injection](foundations/05-process-analysis.md) · [Network, registry and activity](foundations/06-artifacts.md) · [Recovery and carving](foundations/07-recovery.md) | Interpret and correlate runtime artifacts |
+| 6 | [Investigation methodology](foundations/08-methodology.md) | Turn observations into defensible findings |
+| 7 | [Volatility 3 manual](volatility/README.md) · [Volatility 2 migration](volatility/legacy.md) | Run and interpret targeted plugins |
+| 8 | [volx companion](tools/volx.md) | Automate repeatable triage without losing context |
+| 9 | [Practice and MemLabs](practice/README.md) | Apply the workflow to authorized challenges |
 
 ```mermaid
 flowchart LR
