@@ -110,7 +110,7 @@ vol -f memory.raw windows.memmap.Memmap --pid 4242
 vol -f memory.raw windows.vadyarascan.VadYaraScan --pid 4242 --yara-file lab-marker.yar
 ```
 
-**Interpret the output:** Offset (process virtual), PID/process, rule, component/string identifier and matched bytes as provided by version. Duplicate mappings may produce repeated hits.
+**Interpret the output (2.28.0):** `Offset` is the matched process virtual address. `PID`, `CreateTime`, `PPID`, `ImageFileName`, `SessionId` and `Threads` identify the process context. `Rule` names the matching YARA rule, `Component` identifies its matching string/pattern (for example `$marker`), and `Value` renders matched memory data. Shared mappings can yield repeated hits. The plugin traverses VADs for processes enumerated from the active list; unreadable ranges and size limits can reduce coverage. Source: [VadYaraScan implementation](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/vadyarascan.html).
 
 **Investigation:** Test a documented pattern with process context, validate the surrounding bytes and rule specificity. **CTF pivot:** Locate a known benign lab marker or challenge indicator.
 
@@ -118,15 +118,15 @@ vol -f memory.raw windows.vadyarascan.VadYaraScan --pid 4242 --yara-file lab-mar
 
 ## `yarascan.YaraScan`
 
-**Status:** Conditional backend; rule required. **Purpose and mechanism:** Runs YARA across the layer selected by framework requirements rather than a PID-specific VAD walk.
+**Status:** Conditional backend; rule required. **Purpose and mechanism:** In 2.28.0, this generic plugin requests an Intel kernel memory translation layer (`primary`) and scans that selected layer. On Windows this normally means mapped kernel virtual memory, not a byte-for-byte scan of the physical image or an enumeration of every process address space.
 
 ```bash
 vol -f memory.raw yarascan.YaraScan --yara-file lab-marker.yar
 ```
 
-**Interpret the output:** Offset, rule and matched component/value; record selected layer, do not assume virtual or file offsets.
+**Interpret the output:** `Offset` refers to the scanned layer, `Rule` is the matched rule name, `Component` identifies the pattern and `Value` represents matched data. There is no PID column. Record the actual layer; do not reinterpret the offset as a raw file position. Source: [YaraScan implementation](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/yarascan.html).
 
-**Investigation:** Wider search when the owner is unknown; attribute with structured analysis where possible. **CTF pivot:** Find a marker across the available scan layer.
+**Investigation:** Search mapped kernel memory for a relevant pattern and corroborate with kernel objects or modules. For process-specific evidence use `windows.vadyarascan` with an observed PID, or omit `--pid` to cover its enumerated processes. For an explicitly raw-byte search of an authorized linear image, use a standalone scanner with the appropriate rules and preserve file offsets. A negative result from any one scope does not rule out a match in the others. **CTF pivot:** Choose the scan scope that fits the question.
 
 **Complement with:** vadyarascan, strings.
 

@@ -39,10 +39,10 @@ Commands below omit the common prefix: Vol2 `vol2 -f memory.raw --profile=Win7SP
 | Dump hives | `dumpregistry -D recovered` | `windows.registry.hivelist --dump` |
 | VAD metadata | `vadinfo -p 4242` | `windows.vadinfo --pid 4242` |
 | Injection heuristics | `malfind -p 4242` | `windows.malware.malfind --pid 4242` |
-| YARA process scan | `yarascan --yara-rules lab-marker.yar -p 4242` | `windows.vadyarascan --yara-file lab-marker.yar --pid 4242` |
+| YARA process scan | `yarascan --yara-file lab-marker.yar -p 4242` | `windows.vadyarascan --yara-file lab-marker.yar --pid 4242` |
 | MFT scan | `mftparser` | `windows.mftscan.MFTScan` (resident data/ADS separate) |
 | IE history | `iehistory` | No direct core equivalent |
 | Clipboard | `clipboard` | No direct core equivalent in baseline |
 | API hooks / hollowing | `apihooks` / third-party `hollowfind` | Not exact equivalents; examine available malware/IAT plugins |
 
-Vol2 `mftparser` can examine resident content in supported records; check `vol2 mftparser -h` for version-specific extraction options. Vol2 YARA rule matching is not implicitly case-insensitive for arbitrary rules. `iehistory` parses legacy Index.dat artifacts, not modern browser histories. See the [Vol2 command reference](https://github.com/volatilityfoundation/volatility/wiki/Command-Reference) and [malware reference](https://github.com/volatilityfoundation/volatility/wiki/Command-Reference-Mal). Use the [volx guide](../tools/volx.md) for engine selection and alias limitations.
+Vol2 `mftparser` can examine resident content in supported records; check `vol2 mftparser -h` for version-specific extraction options. Vol2 `--yara-file` (or `-y`) loads a rule file; `--yara-rules` (or `-Y`) accepts inline search criteria, not a path to a rule file. Vol2 YARA rule matching is not implicitly case-insensitive for arbitrary rules. `iehistory` parses legacy Index.dat artifacts, not modern browser histories. See the [Vol2 command reference](https://github.com/volatilityfoundation/volatility/wiki/Command-Reference) and [malware reference](https://github.com/volatilityfoundation/volatility/wiki/Command-Reference-Mal). Use the [volx guide](../tools/volx.md) for engine selection and alias limitations.

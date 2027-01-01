@@ -6,6 +6,8 @@
 
 Use a dedicated Python virtual environment. The reference here is 2.28.0 (Python 3.11+ is a reasonable lab choice; consult release metadata for exact requirements). Avoid mixing it with Volatility 2's legacy Python 2 dependencies.
 
+Most shell examples in this manual use Bash on Linux (or a comparable Unix-like analysis environment). PowerShell users can run the same Volatility commands after activation, but should translate shell utilities and redirection as needed. For example, use `New-Item -ItemType Directory -Force recovered` instead of `mkdir -p recovered`. GNU `strings` and carving utilities are separate dependencies; use a trusted compatible installation or an isolated Linux VM.
+
 Linux/macOS:
 
 ```bash
@@ -13,19 +15,46 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install 'volatility3==2.28.0'
+python -m pip install yara-python
 vol -h
 python -m pip show volatility3
 ```
 
-Windows PowerShell (activation is optional):
+Windows PowerShell (activate the environment to use the `vol` commands throughout the manual):
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install 'volatility3==2.28.0'
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install 'volatility3==2.28.0'
+python -m pip install yara-python
+vol -h
+python -m pip show volatility3
+```
+
+If activation is blocked by PowerShell policy, do not weaken a managed host's security settings. Use the environment's executables explicitly instead, and substitute the full `vol.exe` path for `vol` in later examples:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install 'volatility3==2.28.0' yara-python
 .\.venv\Scripts\vol.exe -h
 ```
 
-If installing from [upstream source](https://github.com/volatilityfoundation/volatility3), pin a release tag/commit and use its documented entry point (`python vol.py` from a checkout). Verify hashes and record the release in your case log. Optional YARA support requires a compatible backend (for example `yara-python`); disassembly may require Capstone. Inspect the release's extras and plugin help for exact dependency requirements. Install optional tools in the analysis environment, not on the evidence host.
+Re-activate the environment in each new terminal, or continue to use explicit paths. For `volx`, which searches `PATH`, prefer activation in your authorized analysis environment or configure the environment's executable directory for the current session.
+
+If installing from [upstream source](https://github.com/volatilityfoundation/volatility3), pin a release tag/commit and use its documented entry point (`python vol.py` from a checkout). Verify hashes and record the release in your case log. The YARA installation above enables `yarascan`, `windows.vadyarascan` and the MFT family (`MFTScan`, `ResidentData`, `ADS`). In 2.28.0 the scanner prefers `yara-x` if installed and otherwise accepts compatible `yara-python` (the source checks for version 3.8 or newer). Install one backend in the same environment as Volatility; the MFT plugins use internal signatures and do not require a separate rule file. Disassembly may require Capstone. Inspect the release's extras and plugin help for exact dependency requirements. Install optional tools in the analysis environment, not on the evidence host.
+
+Confirm the optional plugins load before opening an image:
+
+```bash
+vol yarascan.YaraScan -h
+vol windows.vadyarascan.VadYaraScan -h
+vol windows.mftscan.MFTScan -h
+vol windows.mftscan.ResidentData -h
+vol windows.mftscan.ADS -h
+```
+
+Help checks availability and argument parsing, not whether an image or its symbols will satisfy the plugin. See [YARA implementation](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/yarascan.html) and [MFT implementation](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/mftscan.html).
 
 ## Architecture
 

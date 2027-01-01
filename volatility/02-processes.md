@@ -54,7 +54,16 @@ vol -f memory.raw windows.pstree.PsTree
 vol -f memory.raw windows.malware.psxview.PsXView
 ```
 
-**Interpret the output:** Per-process object identity and booleans for membership in enumeration methods. False is not synonymous with hidden; a source may exclude exited or inaccessible objects.
+**Interpret the output (2.28.0):** The offset identifies the process object (virtual by default; `--physical-offsets` requests physical addresses). `Name`, `PID` and `Exit Time` provide context; the four Boolean columns describe discovery by each method.
+
+| Column | What it tests | Why a negative can be normal |
+| --- | --- | --- |
+| `pslist` | Membership in the active-process list | A process may have exited |
+| `psscan` | Discovery through process pool scanning | Allocation constraints or unreadable data can prevent a match |
+| `thrdscan` | Discovery through the owning process of a scanned thread | Threads may be gone or their owner unreadable |
+| `csrss` | Discovery through process handles held by `csrss.exe` | Not every process is referenced by CSRSS |
+
+The implementation filters invalid objects and some unusual names. These four views are not identical to Volatility 2's cross-view methods, and they are not fully independent. For example, an object present only in the pool scan with an exit time is consistent with a terminated process. A discrepancy without a recorded exit time merits validation, not an automatic hidden-process verdict. Compare the object address, lifetime, threads and other evidence. Source: [PsXView implementation](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/malware/psxview.html).
 
 **Investigation:** Investigate discrepancies and validate object consistency before claiming hiding. **CTF pivot:** Narrow a hidden-process question to candidates.
 

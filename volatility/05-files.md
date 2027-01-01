@@ -34,13 +34,25 @@ vol -f memory.raw -o recovered windows.dumpfiles.DumpFiles --virtaddr 0xffff8000
 
 ## `windows.mftscan.MFTScan`
 
-**Status:** Direct; build/layer dependent. **Purpose and mechanism:** Scans for NTFS MFT record signatures and interprets available attributes.
+**Status:** Conditional; compatible YARA backend and supported memory layer required (see [setup](01-setup.md)). No user-supplied YARA rule is needed. **Purpose and mechanism:** Scans the underlying physical-memory layer for NTFS record signatures and interprets recoverable attributes.
 
 ```bash
 vol -f memory.raw windows.mftscan.MFTScan
 ```
 
-**Interpret the output:** Offset, record number, attribute type, filename, timestamps and record metadata. Distinguish STANDARD_INFORMATION and FILE_NAME timestamps.
+**Interpret the output (2.28.0):**
+
+| Fields | Interpretation |
+| --- | --- |
+| `Offset` | Address of the parsed attribute data structure in the scanned memory layer, not the start of the MFT record or a disk offset |
+| `Record Type`, `Record Number` | Record signature and NTFS record number; numbers may be reused and are volume-specific |
+| `Link Count`, `MFT Type` | Recorded hard-link count and record flags, such as file/directory and in-use state |
+| `Permissions` | Parsed filename attribute flags, not the object's ACL |
+| `Attribute Type` | Distinguishes `STANDARD_INFORMATION` from `FILE_NAME` |
+| `Created`, `Modified`, `Updated`, `Accessed` | Attribute-specific times; `Updated` is the metadata-change time |
+| `Filename` | Name from a filename attribute; not necessarily a complete path |
+
+A single record may produce several rows at different offsets. Compare attribute types before interpreting timestamp differences, and corroborate record identity using disk evidence where available.
 
 **Investigation:** Build file-history leads from cached records and correlate disk evidence. **CTF pivot:** Find file names and metadata timestamps even if contents are unavailable.
 
@@ -48,13 +60,13 @@ vol -f memory.raw windows.mftscan.MFTScan
 
 ## `windows.mftscan.ResidentData`
 
-**Status:** Conditional; direct. **Purpose and mechanism:** Parses recoverable resident data attributes in MFT records.
+**Status:** Conditional; compatible YARA backend required through MFTScan. No separate rule file is needed. **Purpose and mechanism:** Parses recoverable resident data in MFT records.
 
 ```bash
 vol -f memory.raw windows.mftscan.ResidentData
 ```
 
-**Interpret the output:** Record offset/number, filename, attribute and recovered content where available. Content may be partial.
+**Interpret the output:** `Offset` points to the parsed data attribute structure, not the record start. `Record Type` is the signature, `Record Number` the containing record number, `MFT Type` the attribute type in this plugin, `Filename` the recovered name, and `Hexdump` renders available resident bytes. This release selects the first resident data attribute per record; missing or partial data is possible.
 
 **Investigation:** Recover small inline data fragments; verify record association and validate bytes. **CTF pivot:** Find a small text fragment in a cached record.
 
@@ -62,13 +74,13 @@ vol -f memory.raw windows.mftscan.ResidentData
 
 ## `windows.mftscan.ADS`
 
-**Status:** Conditional; direct. **Purpose and mechanism:** Examines available named resident alternate data stream records.
+**Status:** Conditional; compatible YARA backend required through MFTScan. No separate rule file is needed. **Purpose and mechanism:** Examines available named alternate data streams in scanned records, with content recovery limited to available resident bytes.
 
 ```bash
 vol -f memory.raw windows.mftscan.ADS
 ```
 
-**Interpret the output:** Record offset/number, filename, stream name and content where available. Missing nonresident data is expected.
+**Interpret the output:** The offset again refers to the parsed data attribute structure. `Record Type`, `Record Number`, `MFT Type` and `Filename` describe the containing record and attribute; `ADS Filename` identifies the named stream and `Hexdump` renders recoverable content. A stream name can survive without its bytes. Missing nonresident data is expected. See [MFTScan, ResidentData and ADS source](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/mftscan.html) for the exact column definitions.
 
 **Investigation:** Investigate hidden or alternate streams and corroborate disk evidence. **CTF pivot:** Identify a named stream or its recoverable content.
 
@@ -82,7 +94,7 @@ vol -f memory.raw windows.mftscan.ADS
 vol -f memory.raw windows.strings.Strings --strings-file strings-ascii.txt
 ```
 
-**Interpret the output:** String, physical offset and mapping results depending on renderer; shared pages may map to multiple owners or none.
+**Interpret the output (2.28.0):** `String` contains parsed text, `Physical Address` is the supplied decimal input offset displayed in hexadecimal, and `Result` contains matching kernel/process mapping references. The plugin looks up the page containing the string's starting address (4 KiB granularity). Shared pages can appear in several address spaces. This is a mapping lead, not proof that a process created or used the string; the displayed mapping address is not necessarily the exact virtual address of the string. `FREE MEMORY` means no mapping was found in the constructed reverse map, not that the OS has proven the page is free. PID filters, missing pages and unsupported mappings affect the result. Verify using the process layer or other evidence. Source: [Strings implementation](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/strings.html).
 
 **Investigation:** Associate an interesting string with process context rather than assuming the first occurrence is definitive. **CTF pivot:** Find which process may contain a marker.
 

@@ -1,39 +1,46 @@
-# Sources, scope and technical review
+# References and further reading
 
 [Roadmap](../README.md)
 
-## Primary references
+## Windows internals and process behavior
 
-| Topic | Reference |
-| --- | --- |
-| Volatility 3 baseline | [2.28.0 documentation](https://volatility3.readthedocs.io/en/v2.28.0/) · [Windows plugin index](https://volatility3.readthedocs.io/en/v2.28.0/volatility3.plugins.windows.html) · [Malware namespace](https://volatility3.readthedocs.io/en/v2.28.0/volatility3.plugins.windows.malware.html) · [Registry namespace](https://volatility3.readthedocs.io/en/v2.28.0/volatility3.plugins.windows.registry.html) |
-| Volatility 2 | [Archived command reference](https://github.com/volatilityfoundation/volatility/wiki/Command-Reference) |
-| Windows architecture | [Microsoft virtual address spaces](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/virtual-address-spaces) · [Memory management](https://learn.microsoft.com/en-us/windows/win32/memory/about-memory-management) |
-| Process behavior | [SANS posters](https://www.sans.org/posters/) · [WinProcs](https://winprocs.dfir.tips/) · [Service Host refactoring](https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring) |
-| Authentication context | [Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/) |
-| Methodology | [NIST SP 800-86](https://csrc.nist.gov/pubs/sp/800/86/final) · [MITRE ATT&CK](https://attack.mitre.org/) |
-| Companion | [volx README and source](https://github.com/ABMKAROUI/volx) |
-| Practice | [MemLabs](https://github.com/stuxnet999/MemLabs) |
+- [Microsoft: virtual address spaces](https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/virtual-address-spaces) — user/kernel address translation.
+- [Microsoft: memory management](https://learn.microsoft.com/en-us/windows/win32/memory/about-memory-management) — virtual memory concepts.
+- [Microsoft: Service Host refactoring](https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring) — version-dependent service grouping.
+- [Microsoft: Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/) — isolation and authentication context.
+- [SANS posters](https://www.sans.org/posters/) and [WinProcs](https://winprocs.dfir.tips/) — useful process-baseline references; verify against comparable Windows builds.
+- [Sysinternals](https://learn.microsoft.com/en-us/sysinternals/) — controlled live baselines.
 
-## Scope and verification status
+## Memory acquisition and forensic methodology
 
-The manual is a curated guide to Windows-focused plugins, not exhaustive API documentation. Plugin availability was compared with the 2.28.0 documentation index, and selected syntax with upstream documentation/source. The reference release was selected for repeatability; newer releases may change names, options and output. No memory image was supplied for end-to-end command execution, and Volatility was not installed in the authoring environment. Plugin output fields are descriptive, not fabricated transcripts. Run local `vol -h` and plugin `-h` before each version-specific workflow. External carving utilities and acquisition procedures are version-dependent; validate in a lab before a real case.
+- [WinPmem](https://github.com/Velocidex/WinPmem), [FTK Imager](https://www.exterro.com/digital-forensics-software/ftk-imager) and [Magnet DumpIt](https://www.magnetforensics.com/resources/magnet-dumpit-for-windows/) — check release-specific capture options and supported platforms.
+- [NIST SP 800-86](https://csrc.nist.gov/pubs/sp/800/86/final) — integrating forensic techniques into incident response.
+- [MITRE ATT&CK](https://attack.mitre.org/) — behavior vocabulary, not a substitute for evidence.
+- [The Sleuth Kit](https://www.sleuthkit.org/sleuthkit/) and [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec) — disk recovery and carving context.
 
-The process genealogy diagram is a new Mermaid reconstruction of typical relationships, not a universal boot trace. The original diagram's Idle-to-System relationship was removed, per-session temporary smss branches added, and conditional relationships separated. Review on comparable Windows builds. The supplied SANS poster (Rob Lee and Mike Pilkington, 2024, DFPS_FOR508_v4.11_0624) remains copyrighted; it is not copied into this repository.
+## Volatility 3
 
-Source notes were rewritten and extended rather than republished. Important corrections include: raw memory captures may be incomplete; Volatility does not acquire RAM; Vol3 symbol resolution is not OS-independent automatic detection; scan-only processes can be exited rather than hidden; `filescan` offsets vary by tool/layer; UserAssist counts are not minutes; generic YARA and process VAD scanning are distinct; and legacy browser plugins are not built-in modern browser parsers. File carving is distinguished from disk filesystem recovery. Authentication artifacts are addressed from a defensive evidence-handling and identity perspective, without operational secret extraction procedures.
+The manual targets [Volatility 3 2.28.0](https://volatility3.readthedocs.io/en/v2.28.0/) for reproducibility.
 
-## Source coverage map
+- [Windows plugins](https://volatility3.readthedocs.io/en/v2.28.0/volatility3.plugins.windows.html), [malware plugins](https://volatility3.readthedocs.io/en/v2.28.0/volatility3.plugins.windows.malware.html) and [registry plugins](https://volatility3.readthedocs.io/en/v2.28.0/volatility3.plugins.windows.registry.html).
+- [CLI](https://volatility3.readthedocs.io/en/v2.28.0/volatility3.cli.html) and [symbol tables](https://volatility3.readthedocs.io/en/v2.28.0/symbol-tables.html).
+- Versioned source for [PsXView](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/malware/psxview.html), [YaraScan](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/yarascan.html), [VadYaraScan](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/vadyarascan.html), [MFT plugins](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/mftscan.html) and [Strings](https://volatility3.readthedocs.io/en/v2.28.0/_modules/volatility3/plugins/windows/strings.html).
 
-The private export was used as a starting point; the following map records how its major subjects were reorganized, without redistributing the original files or application-specific metadata.
+## Volatility 2 and companion tooling
 
-| Exported source | Integrated in | Review decision |
-| --- | --- | --- |
-| Memory Analysis Introduction | [Introduction](../foundations/01-introduction.md), [architecture](../foundations/02-windows-memory.md) | Distinguish acquisition, runtime evidence, nonresident pages and limitations |
-| Windows Memory & Processes | [Architecture](../foundations/02-windows-memory.md), [process analysis](../foundations/05-process-analysis.md), [methodology](../foundations/08-methodology.md) | Replace brittle whitespace parsing and PID-only joins with contextual comparison |
-| Core Windows Processes (nested ZIP, note and diagram) | [Genealogy](../foundations/03-windows-processes.md) | Expand session/service roles and distinguish conditional ancestry |
-| Memory Acquisition Fundamentals | [Acquisition](../foundations/04-acquisition.md) | Focus on Windows and VM evidence; summarize other platforms; reject universal compatibility claims |
-| Different memory Foren new concepts | [Process analysis](../foundations/05-process-analysis.md), [artifacts](../foundations/06-artifacts.md), [recovery](../foundations/07-recovery.md), [Volatility manual](../volatility/README.md) | Preserve investigative themes (mail, WebDAV, SIDs, missing parents, network reputation, persistence, MFT, archive staging, remote access, mutexes and injection); distinguish observations from conclusions |
-| File Carving — Forensic Manual & Cheatsheet | [Recovery](../foundations/07-recovery.md) | Retain carver selection, offset arithmetic, validation and disk-specific TSK workflow |
-| volatility cheatsheet | [Manual](../volatility/README.md), [legacy migration](../volatility/legacy.md) | Separate Vol2/Vol3 syntax and deprecated or third-party plugins |
-| SANS DFPS FOR508 poster (2024) | [Genealogy](../foundations/03-windows-processes.md), [methodology](../foundations/08-methodology.md) | Use as background reference; do not redistribute copyrighted original |
+- [Archived Volatility 2 command reference](https://github.com/volatilityfoundation/volatility/wiki/Command-Reference) and [malware command reference](https://github.com/volatilityfoundation/volatility/wiki/Command-Reference-Mal).
+- [volx](https://github.com/ABMKAROUI/volx) — companion CLI; see the [integration guide](../tools/volx.md) for limitations.
+
+## Practice and datasets
+
+- [MemLabs](https://github.com/stuxnet999/MemLabs) — guided memory forensics challenges.
+- [Volatility sample images](https://github.com/volatilityfoundation/volatility/wiki/Memory-Samples) and [NIST CFReDS](https://cfreds.nist.gov/) — check provenance, permissions and image formats.
+- [Practice guide](../practice/README.md) — suggested workflow and exercises.
+
+## Technical verification and limitations
+
+The manual covers selected Windows plugins, not every framework class. The pinned release is a reference baseline rather than a claim of the newest version. Selected command syntax, dependencies and output fields have been checked against upstream documentation and source. Examples and scenarios are illustrative unless explicitly identified as observed lab results. They have not been tested end to end against memory images. Run local `vol -h` and `vol PLUGIN -h`, confirm symbol and build compatibility, and validate procedures in an authorized lab before use in a case.
+
+Process genealogy describes typical relationships rather than a universal boot trace. Compare with a clean system of similar build and configuration. Memory acquisition, recovery and carving depend on the image, tool version and available pages. Missing output is not evidence of absence; correlate findings with other sources.
+
+Original documentation is available under [CC BY 4.0](../LICENSE). Linked third-party materials remain subject to their own terms.

@@ -1,5 +1,10 @@
 # awesome-memory
 
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)](foundations/02-windows-memory.md)
+[![Volatility: 2 / 3](https://img.shields.io/badge/Volatility-2%20%2F%203-7655B5)](volatility/README.md)
+[![Category: DFIR](https://img.shields.io/badge/category-DFIR-20865C)](foundations/01-introduction.md)
+[![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-2675AE)](LICENSE)
+
 **Windows memory forensics — from understanding RAM to explaining evidence.**
 
 A structured learning repository and field reference for Windows memory analysis. Learn how Windows represents processes, connections and other runtime artifacts, then use Volatility to reconstruct what happened. The goal is not to memorize a list of commands: it is to understand the evidence each command can recover, its limitations, and how to corroborate it.
@@ -43,6 +48,12 @@ This repository explains memory and investigative reasoning. [volx — Volatilit
 ## References and maintenance
 
 See [sources and technical review notes](reference/sources.md), the [glossary](reference/glossary.md) and [contribution guide](CONTRIBUTING.md). Examples use illustrative names, addresses and PIDs, not alleged results from an actual case. No memory images or third-party poster assets are distributed here.
+
+## License
+
+Original documentation in this repository is licensed under the [Creative Commons Attribution 4.0 International license (CC BY 4.0)](LICENSE). You may share, adapt and reuse it for any purpose, including commercially, with appropriate attribution, a license link and an indication of changes. Suggested attribution: *awesome-memory* by [ABMKAROUI](https://github.com/ABMKAROUI), [source repository](https://github.com/ABMKAROUI/awesome-memory), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Referenced third-party materials, tools and trademarks remain subject to their own terms; this license does not relicense them.
 
 ## Ready to practice?
 
